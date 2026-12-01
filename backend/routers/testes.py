@@ -7,8 +7,14 @@ from models import AplicacaoTeste, Paciente, Psicologo, Usuario
 from schemas import AplicacaoTesteCreate, AplicacaoTesteUpdate, AplicacaoTesteResponse
 from utils.auth import get_usuario_atual
 from utils.audit import registrar_audit, serializar_modelo
+from utils.plan_access import dependencia_modulo_premium
+from utils.rbac import filtrar_por_escopo_clinica, validar_vinculos_clinica
 
-router = APIRouter(prefix="/testes", tags=["Testes Psicológicos"])
+router = APIRouter(
+    prefix="/testes",
+    tags=["Testes Psicológicos"],
+    dependencies=[Depends(dependencia_modulo_premium("testes", "Correção de Testes Psicológicos"))],
+)
 
 
 def formatar_teste_response(teste: AplicacaoTeste) -> dict:
@@ -36,9 +42,7 @@ def listar_testes(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(AplicacaoTeste)
-    if usuario.papel != "admin":
-        query = query.filter(AplicacaoTeste.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(db.query(AplicacaoTeste), AplicacaoTeste, db, usuario)
 
     if paciente_id:
         query = query.filter(AplicacaoTeste.paciente_id == paciente_id)
@@ -55,9 +59,7 @@ def criar_teste(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    paciente = db.query(Paciente).filter(Paciente.id == dados.paciente_id).first()
-    if not paciente:
-        raise HTTPException(status_code=404, detail="Paciente não encontrado")
+    validar_vinculos_clinica(db, usuario, paciente_id=dados.paciente_id, psicologo_id=dados.psicologo_id)
 
     teste = AplicacaoTeste(usuario_id=usuario.id, **dados.model_dump())
     db.add(teste)
@@ -74,9 +76,10 @@ def obter_teste(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(AplicacaoTeste).filter(AplicacaoTeste.id == teste_id)
-    if usuario.papel != "admin":
-        query = query.filter(AplicacaoTeste.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(AplicacaoTeste).filter(AplicacaoTeste.id == teste_id),
+        AplicacaoTeste, db, usuario,
+    )
     teste = query.first()
     if not teste:
         raise HTTPException(status_code=404, detail="Registro de teste não encontrado")
@@ -90,12 +93,14 @@ def atualizar_teste(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(AplicacaoTeste).filter(AplicacaoTeste.id == teste_id)
-    if usuario.papel != "admin":
-        query = query.filter(AplicacaoTeste.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(AplicacaoTeste).filter(AplicacaoTeste.id == teste_id),
+        AplicacaoTeste, db, usuario,
+    )
     teste = query.first()
     if not teste:
         raise HTTPException(status_code=404, detail="Registro de teste não encontrado")
+    validar_vinculos_clinica(db, usuario, paciente_id=dados.paciente_id, psicologo_id=dados.psicologo_id)
 
     dados_antigos = serializar_modelo(teste)
     for campo, valor in dados.model_dump(exclude_unset=True).items():
@@ -118,9 +123,10 @@ def excluir_teste(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(AplicacaoTeste).filter(AplicacaoTeste.id == teste_id)
-    if usuario.papel != "admin":
-        query = query.filter(AplicacaoTeste.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(AplicacaoTeste).filter(AplicacaoTeste.id == teste_id),
+        AplicacaoTeste, db, usuario,
+    )
     teste = query.first()
     if not teste:
         raise HTTPException(status_code=404, detail="Registro de teste não encontrado")

@@ -6,8 +6,13 @@ from database import get_db
 from models import AuditLog, Usuario
 from schemas import AuditLogResponse
 from utils.auth import get_usuario_atual
+from utils.rbac import dependencia_tela, get_clinic_user_ids
 
-router = APIRouter(prefix="/auditoria", tags=["Auditoria & LGPD"])
+router = APIRouter(
+    prefix="/auditoria",
+    tags=["Auditoria & LGPD"],
+    dependencies=[Depends(dependencia_tela("auditoria"))],
+)
 
 
 @router.get("/", response_model=list[AuditLogResponse])
@@ -19,7 +24,10 @@ def listar_logs_auditoria(
     usuario: Usuario = Depends(get_usuario_atual),
 ):
     query = db.query(AuditLog)
-    if usuario.papel != "admin":
+    if usuario.papel == "admin":
+        clinic_ids = get_clinic_user_ids(db, usuario)
+        query = query.filter(AuditLog.usuario_id.in_(clinic_ids))
+    else:
         query = query.filter(AuditLog.usuario_id == usuario.id)
 
     if tabela:

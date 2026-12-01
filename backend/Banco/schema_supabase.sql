@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     email VARCHAR(150) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
     papel VARCHAR(20) NOT NULL DEFAULT 'psicologo', -- admin | psicologo | secretaria
+    clinica_id INT NULL,
     ativo BOOLEAN NOT NULL DEFAULT TRUE,
     criado_em TIMESTAMPTZ DEFAULT NOW() NOT NULL,
     atualizado_em TIMESTAMPTZ DEFAULT NOW() NOT NULL

@@ -7,6 +7,7 @@ import {
   FileText,
   Video,
   Check,
+  X,
   ArrowRight,
   ShieldCheck,
   TrendingUp,
@@ -191,10 +192,10 @@ export default function LandingPage({ onEntrar, onComecar, authenticated, user, 
           </div>
 
           <div className="landing-plans-grid">
-            {/* PLANO BÁSICO */}
+            {/* PLANO 1 — BÁSICO */}
             <div className="landing-plan-card">
-              <span className="plan-name">BÁSICO</span>
-              <p className="plan-sub">Para organizar sua rotina clínica.</p>
+              <span className="plan-name">PLANO 1 · BÁSICO (LIMITADO)</span>
+              <p className="plan-sub">Acesso limitado para organizar o essencial da rotina clínica.</p>
               
               <div className="plan-price-tag">
                 <b>R$ 69,00</b>
@@ -202,22 +203,24 @@ export default function LandingPage({ onEntrar, onComecar, authenticated, user, 
               </div>
 
               <ul className="plan-items">
-                <li><Check size={16} /> <span>Agenda online</span></li>
-                <li><Check size={16} /> <span>Cadastro de pacientes</span></li>
-                <li><Check size={16} /> <span>Prontuários</span></li>
-                <li><Check size={16} /> <span>Gestão financeira</span></li>
-                <li><Check size={16} /> <span>Documentos</span></li>
+                <li><Check size={16} /> <span>Até 6 pessoas com acesso ao sistema</span></li>
+                <li><Check size={16} /> <span>Até 50 pacientes cadastrados</span></li>
+                <li><Check size={16} /> <span>Agenda online e presencial</span></li>
+                <li><Check size={16} /> <span>Prontuários e Documentos</span></li>
+                <li><Check size={16} /> <span>Atendimento online</span></li>
+                <li className="restricted"><X size={16} /> <span>Sem correção de testes psicológicos</span></li>
+                <li className="restricted"><X size={16} /> <span>Sem módulo financeiro e caixa</span></li>
               </ul>
 
               <button className="plan-action-btn" onClick={authenticated ? onIrPainel : onComecar}>
-                ESCOLHER BÁSICO
+                ESCOLHER PLANO 1 (BÁSICO)
               </button>
             </div>
 
-            {/* PLANO PREMIUM */}
+            {/* PLANO 2 — PREMIUM */}
             <div className="landing-plan-card featured">
-              <span className="plan-name">PREMIUM</span>
-              <p className="plan-sub">Mais recursos para uma gestão completa.</p>
+              <span className="plan-name">PLANO 2 · PREMIUM (ILIMITADO)</span>
+              <p className="plan-sub">Acesso ilimitado a todos os recursos da plataforma.</p>
               
               <div className="plan-price-tag">
                 <b>R$ 110,00</b>
@@ -225,14 +228,14 @@ export default function LandingPage({ onEntrar, onComecar, authenticated, user, 
               </div>
 
               <ul className="plan-items">
-                <li><Check size={16} /> <span>Tudo do plano Básico</span></li>
-                <li><Check size={16} /> <span>Atendimento online</span></li>
-                <li><Check size={16} /> <span>Correção de testes</span></li>
-                <li><Check size={16} /> <span>Relatórios avançados</span></li>
+                <li><Check size={16} /> <span>Pessoas e pacientes ilimitados na clínica</span></li>
+                <li><Check size={16} /> <span>Correção de testes psicológicos</span></li>
+                <li><Check size={16} /> <span>Gestão financeira e fluxo de caixa completo</span></li>
+                <li><Check size={16} /> <span>Atendimento online, relatórios e multi-psicólogos</span></li>
               </ul>
 
               <button className="plan-action-btn" onClick={authenticated ? onIrPainel : onComecar}>
-                ESCOLHER PREMIUM
+                ESCOLHER PLANO 2 (ILIMITADO)
               </button>
             </div>
           </div>

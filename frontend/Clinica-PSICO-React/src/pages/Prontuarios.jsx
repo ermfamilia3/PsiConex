@@ -131,7 +131,7 @@ export default function ProntuariosPage() {
       {error && !open && <div className="alert-error">{error}</div>}
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 15, alignItems: 'center' }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: '#556' }}>Filtrar por paciente:</span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted, #556)' }}>Filtrar por paciente:</span>
         <select
           className="plain-input"
           style={{ width: 280 }}
@@ -187,21 +187,21 @@ export default function ProntuariosPage() {
                 </div>
               </div>
 
-              <div style={{ background: '#f8faf9', padding: 14, borderRadius: 8, border: '1px solid #edf2ee', marginBottom: 8 }}>
-                <b style={{ fontSize: 11, color: '#385043', display: 'block', marginBottom: 6 }}>
+              <div style={{ background: 'var(--surface-soft, #f8faf9)', padding: 14, borderRadius: 8, border: '1px solid var(--line)', marginBottom: 8 }}>
+                <b style={{ fontSize: 11, color: 'var(--muted)', display: 'block', marginBottom: 6 }}>
                   Evolução Clínica / Síntese da Sessão:
                 </b>
-                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6, color: '#27382f', whiteSpace: 'pre-wrap' }}>
+                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6, color: 'var(--text-main, #27382f)', whiteSpace: 'pre-wrap' }}>
                   {pr.evolucao || 'Nenhum detalhe informado.'}
                 </p>
               </div>
 
               {pr.conduta && (
-                <div style={{ padding: '8px 14px', background: '#f0fdf4', borderRadius: 6, border: '1px solid #dcfce7' }}>
-                  <b style={{ fontSize: 11, color: '#166534', display: 'block', marginBottom: 4 }}>
+                <div style={{ padding: '8px 14px', background: 'var(--blue-soft)', borderRadius: 6, border: '1px solid var(--blue-border)' }}>
+                  <b style={{ fontSize: 11, color: 'var(--accent-text, var(--blue-primary))', display: 'block', marginBottom: 4 }}>
                     Conduta & Próximos Passos Terapêuticos:
                   </b>
-                  <p style={{ margin: 0, fontSize: 11, color: '#14532d', lineHeight: 1.5 }}>{pr.conduta}</p>
+                  <p style={{ margin: 0, fontSize: 11, color: 'var(--text-main, #14532d)', lineHeight: 1.5 }}>{pr.conduta}</p>
                 </div>
               )}
             </section>

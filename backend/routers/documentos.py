@@ -8,9 +8,14 @@ from models import Documento, Paciente, Psicologo, Usuario
 from schemas import DocumentoCreate, DocumentoUpdate, DocumentoResponse
 from utils.auth import get_usuario_atual
 from utils.audit import registrar_audit, serializar_modelo
+from utils.rbac import dependencia_tela, filtrar_por_escopo_clinica, validar_vinculos_clinica
 from services.pdf_service import gerar_documento_pdf
 
-router = APIRouter(prefix="/documentos", tags=["Documentos"])
+router = APIRouter(
+    prefix="/documentos",
+    tags=["Documentos"],
+    dependencies=[Depends(dependencia_tela("documentos"))],
+)
 
 
 def formatar_documento_response(doc: Documento) -> dict:
@@ -39,9 +44,7 @@ def listar_documentos(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Documento)
-    if usuario.papel != "admin":
-        query = query.filter(Documento.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(db.query(Documento), Documento, db, usuario)
 
     if paciente_id:
         query = query.filter(Documento.paciente_id == paciente_id)
@@ -58,9 +61,7 @@ def criar_documento(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    paciente = db.query(Paciente).filter(Paciente.id == dados.paciente_id).first()
-    if not paciente:
-        raise HTTPException(status_code=404, detail="Paciente não encontrado")
+    validar_vinculos_clinica(db, usuario, paciente_id=dados.paciente_id, psicologo_id=dados.psicologo_id)
 
     doc = Documento(usuario_id=usuario.id, **dados.model_dump())
     db.add(doc)
@@ -77,9 +78,10 @@ def obter_documento(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Documento).filter(Documento.id == documento_id)
-    if usuario.papel != "admin":
-        query = query.filter(Documento.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Documento).filter(Documento.id == documento_id),
+        Documento, db, usuario,
+    )
     doc = query.first()
     if not doc:
         raise HTTPException(status_code=404, detail="Documento não encontrado")
@@ -92,9 +94,10 @@ def baixar_documento_pdf(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Documento).filter(Documento.id == documento_id)
-    if usuario.papel != "admin":
-        query = query.filter(Documento.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Documento).filter(Documento.id == documento_id),
+        Documento, db, usuario,
+    )
     doc = query.first()
     if not doc:
         raise HTTPException(status_code=404, detail="Documento não encontrado")
@@ -132,12 +135,14 @@ def atualizar_documento(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Documento).filter(Documento.id == documento_id)
-    if usuario.papel != "admin":
-        query = query.filter(Documento.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Documento).filter(Documento.id == documento_id),
+        Documento, db, usuario,
+    )
     doc = query.first()
     if not doc:
         raise HTTPException(status_code=404, detail="Documento não encontrado")
+    validar_vinculos_clinica(db, usuario, paciente_id=dados.paciente_id, psicologo_id=dados.psicologo_id)
 
     dados_antigos = serializar_modelo(doc)
     for campo, valor in dados.model_dump(exclude_unset=True).items():
@@ -160,9 +165,10 @@ def excluir_documento(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Documento).filter(Documento.id == documento_id)
-    if usuario.papel != "admin":
-        query = query.filter(Documento.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Documento).filter(Documento.id == documento_id),
+        Documento, db, usuario,
+    )
     doc = query.first()
     if not doc:
         raise HTTPException(status_code=404, detail="Documento não encontrado")

@@ -85,7 +85,7 @@ export default function AuditoriaPage() {
                 {filtered.map((log) => (
                   <tr key={log.id}>
                     <td>
-                      <small style={{ color: '#555', fontFamily: 'monospace' }}>
+                      <small style={{ color: 'var(--muted, #555)', fontFamily: 'monospace' }}>
                         {new Date(log.timestamp).toLocaleString('pt-BR')}
                       </small>
                     </td>

@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-from database import Base, engine
+from database import Base, engine, garantir_migracao_multi_clinica
 import models  # Garante registro de todos os modelos
 from routers import (
     usuarios,
@@ -60,6 +60,7 @@ app.include_router(configuracoes.router)
 # Criação automática de tabelas na inicialização do banco
 try:
     Base.metadata.create_all(bind=engine)
+    garantir_migracao_multi_clinica()
 except Exception as e:
     print(f"[DB WARN] Tabelas não puderam ser criadas automaticamente no startup: {e}")
 

@@ -226,7 +226,7 @@ export default function AgendaPage({ onEntrarVideo }) {
 
             {getDiasDoMes(currentYear, currentMonth).map((dia, idx) => {
               if (dia === null) {
-                return <div key={`empty-${idx}`} style={{ minHeight: 80, background: '#fafbfc', borderRadius: 8 }} />;
+                return <div key={`empty-${idx}`} style={{ minHeight: 80, background: 'var(--surface-soft, #fafbfc)', borderRadius: 8 }} />;
               }
               const dataStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
               const agsDoDia = agendamentos.filter((a) => String(a.data) === dataStr);
@@ -292,7 +292,7 @@ export default function AgendaPage({ onEntrarVideo }) {
                     <td>{ag.psicologo_nome || 'Não atribuído'}</td>
                     <td>
                       {ag.modalidade === 'On-line' ? (
-                        <span style={{ color: '#0369a1', fontWeight: 600 }}>📹 On-line</span>
+                        <span style={{ color: 'var(--accent-text, #0369a1)', fontWeight: 600 }}>📹 On-line</span>
                       ) : (
                         <span>🏢 Presencial</span>
                       )}
@@ -306,7 +306,7 @@ export default function AgendaPage({ onEntrarVideo }) {
                       {ag.modalidade === 'On-line' && ag.link_sala && (
                         <button
                           className="secondary-button"
-                          style={{ marginRight: 6, color: '#0369a1', borderColor: '#bae6fd', background: '#f0f9ff' }}
+                          style={{ marginRight: 6, color: 'var(--accent-text, #0369a1)', borderColor: 'var(--blue-border)', background: 'var(--blue-soft)' }}
                           onClick={() => onEntrarVideo(ag)}
                           title="Abrir sala Jitsi Meet integrada"
                         >

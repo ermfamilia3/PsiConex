@@ -78,3 +78,31 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def garantir_migracao_multi_clinica():
+    """Garante a coluna clinica_id em bancos existentes e preenche registros legados."""
+    from sqlalchemy import inspect, text
+
+    try:
+        inspector = inspect(engine)
+        if "usuarios" not in inspector.get_table_names():
+            return
+
+        colunas = {col["name"] for col in inspector.get_columns("usuarios")}
+        if "clinica_id" not in colunas:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE usuarios ADD COLUMN clinica_id INTEGER NULL"))
+
+        with engine.begin() as conn:
+            conn.execute(text("UPDATE usuarios SET clinica_id = id WHERE papel = 'admin' AND clinica_id IS NULL"))
+            primeiro_admin = conn.execute(
+                text("SELECT id FROM usuarios WHERE papel = 'admin' ORDER BY id ASC LIMIT 1")
+            ).fetchone()
+            if primeiro_admin:
+                conn.execute(
+                    text("UPDATE usuarios SET clinica_id = :aid WHERE papel != 'admin' AND clinica_id IS NULL"),
+                    {"aid": primeiro_admin[0]},
+                )
+    except Exception as exc:
+        print(f"[DB WARN] Migração multi-clínica não aplicada automaticamente: {exc}")

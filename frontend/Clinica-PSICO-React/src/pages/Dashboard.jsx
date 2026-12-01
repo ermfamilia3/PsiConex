@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Stat, Badge } from '../components/UI';
 import { obterResumoRelatorios, listarAgenda } from '../services/api';
+import { isPlanoIlimitado, temAcessoTela } from '../App';
 
 const money = (val) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
@@ -43,9 +44,10 @@ export default function Dashboard({ user, go }) {
     async function carregar() {
       try {
         const hojeISO = new Date().toISOString().split('T')[0];
+        const podeAgenda = temAcessoTela(user, 'agenda') || temAcessoTela(user, 'online');
         const [r, ags] = await Promise.all([
-          obterResumoRelatorios(),
-          listarAgenda({ data_inicio: hojeISO, data_fim: hojeISO })
+          obterResumoRelatorios().catch(() => null),
+          podeAgenda ? listarAgenda({ data_inicio: hojeISO, data_fim: hojeISO }).catch(() => []) : Promise.resolve([])
         ]);
         setResumo(r);
         setAgendamentosHoje(ags);
@@ -56,7 +58,9 @@ export default function Dashboard({ user, go }) {
       }
     }
     carregar();
-  }, []);
+  }, [user]);
+
+  const podeFinanceiro = isPlanoIlimitado(user) && temAcessoTela(user, 'financeiro');
 
   return (
     <div className="page-content">
@@ -119,13 +123,23 @@ export default function Dashboard({ user, go }) {
           note="Agendados para hoje"
           tone="mint"
         />
-        <Stat
-          icon={Wallet}
-          label="Receita do Mês"
-          value={money(resumo?.total_receitas_mes ?? 0)}
-          note={`Saldo líquido: ${money(resumo?.saldo_mes ?? 0)}`}
-          tone="blue"
-        />
+        {podeFinanceiro ? (
+          <Stat
+            icon={Wallet}
+            label="Receita do Mês"
+            value={money(resumo?.total_receitas_mes ?? 0)}
+            note={`Saldo líquido: ${money(resumo?.saldo_mes ?? 0)}`}
+            tone="blue"
+          />
+        ) : (
+          <Stat
+            icon={Sparkles}
+            label="Plano Atual"
+            value={isPlanoIlimitado(user) ? 'Plano 2' : 'Plano 1'}
+            note={isPlanoIlimitado(user) ? 'Acesso ilimitado ativo' : 'Acesso limitado (até 50 pacientes)'}
+            tone="blue"
+          />
+        )}
         <Stat
           icon={FileText}
           label="Prontuários & Docs"
@@ -190,8 +204,10 @@ export default function Dashboard({ user, go }) {
             ['online', Video, 'Sala de Videochamada', 'Atendimento online via Jitsi Meet integrado'],
             ['prontuarios', FileText, 'Evolução Clínica', 'Prontuários com criptografia AES-256'],
             ['documentos', FileText, 'Gerar Documento PDF', 'Declarações, relatórios e recibos instantâneos'],
-            ['planos', Wallet, 'Planos & Cobrança', 'Mercado Pago integrado (Básico / Premium)']
-          ].map(([id, Icon, title, desc]) => (
+            ['planos', Wallet, 'Planos & Cobrança', 'Plano 1 (Limitado) e Plano 2 (Ilimitado)']
+          ]
+            .filter(([id]) => temAcessoTela(user, id))
+            .map(([id, Icon, title, desc]) => (
             <button className="quick-link" key={id} onClick={() => go(id)}>
               <span className="quick-icon">
                 <Icon size={18} />

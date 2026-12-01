@@ -8,8 +8,14 @@ from models import Transacao, Paciente, Psicologo, Usuario
 from schemas import TransacaoCreate, TransacaoUpdate, TransacaoResponse
 from utils.auth import get_usuario_atual
 from utils.audit import registrar_audit, serializar_modelo
+from utils.plan_access import dependencia_modulo_premium
+from utils.rbac import filtrar_por_escopo_clinica, validar_vinculos_clinica
 
-router = APIRouter(prefix="/financeiro", tags=["Financeiro"])
+router = APIRouter(
+    prefix="/financeiro",
+    tags=["Financeiro"],
+    dependencies=[Depends(dependencia_modulo_premium("financeiro", "Módulo Financeiro & Fluxo de Caixa"))],
+)
 
 
 def formatar_transacao_response(tr: Transacao) -> dict:
@@ -43,9 +49,7 @@ def listar_transacoes(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Transacao)
-    if usuario.papel != "admin":
-        query = query.filter(Transacao.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(db.query(Transacao), Transacao, db, usuario)
 
     if data_inicio:
         query = query.filter(Transacao.data >= data_inicio)
@@ -69,9 +73,7 @@ def resumo_fluxo_caixa(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Transacao)
-    if usuario.papel != "admin":
-        query = query.filter(Transacao.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(db.query(Transacao), Transacao, db, usuario)
 
     transacoes = query.all()
 
@@ -109,6 +111,7 @@ def criar_transacao(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
+    validar_vinculos_clinica(db, usuario, paciente_id=dados.paciente_id, psicologo_id=dados.psicologo_id)
     tr = Transacao(usuario_id=usuario.id, **dados.model_dump())
     db.add(tr)
     db.commit()
@@ -124,9 +127,10 @@ def obter_transacao(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Transacao).filter(Transacao.id == transacao_id)
-    if usuario.papel != "admin":
-        query = query.filter(Transacao.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Transacao).filter(Transacao.id == transacao_id),
+        Transacao, db, usuario,
+    )
     tr = query.first()
     if not tr:
         raise HTTPException(status_code=404, detail="Transação não encontrada")
@@ -140,12 +144,14 @@ def atualizar_transacao(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Transacao).filter(Transacao.id == transacao_id)
-    if usuario.papel != "admin":
-        query = query.filter(Transacao.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Transacao).filter(Transacao.id == transacao_id),
+        Transacao, db, usuario,
+    )
     tr = query.first()
     if not tr:
         raise HTTPException(status_code=404, detail="Transação não encontrada")
+    validar_vinculos_clinica(db, usuario, paciente_id=dados.paciente_id, psicologo_id=dados.psicologo_id)
 
     dados_antigos = serializar_modelo(tr)
     for campo, valor in dados.model_dump(exclude_unset=True).items():
@@ -168,9 +174,10 @@ def excluir_transacao(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Transacao).filter(Transacao.id == transacao_id)
-    if usuario.papel != "admin":
-        query = query.filter(Transacao.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Transacao).filter(Transacao.id == transacao_id),
+        Transacao, db, usuario,
+    )
     tr = query.first()
     if not tr:
         raise HTTPException(status_code=404, detail="Transação não encontrada")

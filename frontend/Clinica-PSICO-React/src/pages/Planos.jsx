@@ -5,7 +5,8 @@ import { obterPlanoAtual, obterCatalogoPlanos, listarHistoricoPlanos, iniciarChe
 
 const money = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
 
-export default function PlanosPage() {
+export default function PlanosPage({ user, onPlanoAtualizado }) {
+  const isAdmin = user?.papel === 'admin';
   const [planoAtual, setPlanoAtual] = useState(null);
   const [catalogo, setCatalogo] = useState([]);
   const [historico, setHistorico] = useState([]);
@@ -55,6 +56,7 @@ export default function PlanosPage() {
         setNotice(`Plano ${nomePlano} ativado com sucesso!`);
       }
       await load();
+      if (onPlanoAtualizado) await onPlanoAtualizado();
     } catch (err) {
       setError(err.message || 'Erro ao processar assinatura no Mercado Pago.');
     } finally {
@@ -83,7 +85,9 @@ export default function PlanosPage() {
 
       <div className="current-plan" style={{ marginBottom: 25 }}>
         <div>
-          <span className="eyebrow light">PLANO ATIVO</span>
+          <span className="eyebrow light">
+            {planoAtivoNome.toLowerCase() === 'premium' ? 'PLANO 2 · ACESSO ILIMITADO' : 'PLANO 1 · ACESSO LIMITADO'}
+          </span>
           <h2>Plano {planoAtivoNome}</h2>
           <p>
             Status:{' '}
@@ -91,18 +95,27 @@ export default function PlanosPage() {
               {planoAtual?.assinatura?.status || 'Ativo'}
             </Badge>{' '}
             • Válido desde {planoAtual?.assinatura?.inicio || 'Hoje'}
+            {typeof planoAtual?.usuarios_ativos === 'number' && (
+              <>
+                {' '}
+                •{' '}
+                {planoAtual?.limite_usuarios
+                  ? `${planoAtual.usuarios_ativos}/${planoAtual.limite_usuarios} pessoas com acesso`
+                  : `${planoAtual.usuarios_ativos} pessoas com acesso (Ilimitado)`}
+              </>
+            )}
           </p>
         </div>
         <b>
           {money(planoAtual?.assinatura?.valor || 69)}{' '}
-          <small style={{ fontSize: 13, fontWeight: 400 }}>/ mês</small>
+          <small style={{ fontWeight: 400 }}>/ mês</small>
         </b>
       </div>
 
       <div className="section-title">
         <div>
           <h2>Planos Disponíveis</h2>
-          <p>Selecione o plano ideal para a estrutura da sua clínica ou consultório.</p>
+          <p>Plano 1 (Básico) oferece acesso limitado sem Testes e Financeiro; Plano 2 (Premium) oferece acesso ilimitado.</p>
         </div>
       </div>
 
@@ -118,6 +131,7 @@ export default function PlanosPage() {
                 {isCurrent && <Badge tone="success">Plano Atual</Badge>}
               </div>
               <h3>Plano {p.nome}</h3>
+              <p className="plan-subtitle">{p.subtitulo || (p.acesso_ilimitado ? 'Plano 2 · Acesso Ilimitado' : 'Plano 1 · Acesso Limitado')}</p>
               <div className="plan-price">
                 <b>{money(p.preco)}</b>
                 <small>/ mês</small>
@@ -125,17 +139,27 @@ export default function PlanosPage() {
               <ul>
                 {p.recursos.map((rec) => (
                   <li key={rec}>
-                    <Check size={15} color="#2e7865" />
+                    <Check size={16} />
                     <span>{rec}</span>
+                  </li>
+                ))}
+                {(p.restricoes || []).map((rest) => (
+                  <li key={rest} className="restricted">
+                    <X size={16} />
+                    <span>{rest}</span>
                   </li>
                 ))}
               </ul>
               <button
-                disabled={checkoutLoading || isCurrent}
+                disabled={!isAdmin || checkoutLoading || isCurrent}
                 className={isCurrent ? 'secondary-button full' : 'primary-button full'}
                 onClick={() => contratarPlano(p.nome)}
               >
-                {isCurrent ? 'Plano Ativo' : `Assinar ${p.nome} com Mercado Pago`}
+                {isCurrent
+                  ? 'Plano Ativo'
+                  : !isAdmin
+                  ? 'Somente o administrador altera o plano'
+                  : `Assinar ${p.nome} com Mercado Pago`}
               </button>
             </div>
           );

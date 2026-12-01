@@ -191,7 +191,7 @@ export default function DocumentosPage() {
                       <div>
                         <b>{d.titulo}</b>
                       </div>
-                      <small style={{ color: '#2e7865', fontWeight: 600 }}>{d.tipo}</small>
+                      <small style={{ color: 'var(--accent-text, #2e7865)', fontWeight: 600 }}>{d.tipo}</small>
                     </td>
                     <td>
                       <b>{d.paciente_nome}</b>
@@ -235,13 +235,13 @@ export default function DocumentosPage() {
       {viewing && (
         <Modal title={`${viewing.tipo}: ${viewing.titulo}`} close={() => setViewing(null)}>
           <div style={{ padding: 10 }}>
-            <div style={{ background: '#f8faf9', padding: 15, borderRadius: 8, border: '1px solid #e2e8f0', marginBottom: 15 }}>
+            <div style={{ background: 'var(--surface-soft, #f8faf9)', padding: 15, borderRadius: 8, border: '1px solid var(--line)', marginBottom: 15 }}>
               <p style={{ margin: '4px 0' }}><b>Paciente:</b> {viewing.paciente_nome}</p>
               <p style={{ margin: '4px 0' }}><b>Profissional:</b> {viewing.psicologo_nome}</p>
               <p style={{ margin: '4px 0' }}><b>Data de Emissão:</b> {viewing.data}</p>
               <p style={{ margin: '4px 0' }}><b>Status:</b> {viewing.status}</p>
             </div>
-            <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, padding: 10, background: '#fff', border: '1px solid #eee', borderRadius: 6 }}>
+            <div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, padding: 10, background: 'var(--surface, #fff)', border: '1px solid var(--line)', borderRadius: 6 }}>
               {viewing.conteudo}
             </div>
             <div className="modal-actions" style={{ marginTop: 20 }}>

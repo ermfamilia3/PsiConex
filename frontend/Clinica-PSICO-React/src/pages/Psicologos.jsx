@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Search, Plus, X, Stethoscope } from 'lucide-react';
 import { Heading, Badge } from '../components/UI';
 import Modal from '../components/Modal';
-import { listarPsicologos, criarPsicologo, atualizarPsicologo, excluirPsicologo } from '../services/api';
+import { listarPsicologos, criarPsicologo, atualizarPsicologo, excluirPsicologo, obterPlanoAtual } from '../services/api';
 
 const initials = (name = 'Psicólogo') =>
   name
@@ -32,11 +32,14 @@ export default function PsicologosPage({ user }) {
   };
 
   const [psicologos, setPsicologos] = useState([]);
+  const [usuariosAtivos, setUsuariosAtivos] = useState(user?.usuarios_ativos_clinica ?? null);
+  const [limiteUsuarios, setLimiteUsuarios] = useState(user?.recursos_plano?.limite_usuarios ?? null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -44,7 +47,15 @@ export default function PsicologosPage({ user }) {
     setLoading(true);
     setError('');
     try {
-      setPsicologos(await listarPsicologos());
+      const [lista, planoInfo] = await Promise.all([
+        listarPsicologos(),
+        obterPlanoAtual().catch(() => null),
+      ]);
+      setPsicologos(lista);
+      if (planoInfo) {
+        setUsuariosAtivos(planoInfo.usuarios_ativos ?? null);
+        setLimiteUsuarios(planoInfo.limite_usuarios ?? planoInfo.recursos?.limite_usuarios ?? null);
+      }
     } catch (e) {
       setError(e.message || 'Não foi possível carregar os psicólogos.');
     } finally {
@@ -60,9 +71,15 @@ export default function PsicologosPage({ user }) {
     `${p.nome} ${p.crp} ${p.especialidade || ''}`.toLowerCase().includes(query.toLowerCase())
   );
 
+  const limiteAtingido = Boolean(limiteUsuarios && usuariosAtivos !== null && usuariosAtivos >= limiteUsuarios);
+
   function startNew() {
     if (!isAdminPrincipal) {
       setError('Apenas o Administrador Principal tem permissão para cadastrar psicólogos.');
+      return;
+    }
+    if (limiteAtingido) {
+      setError(`Limite de ${limiteUsuarios} pessoas com acesso ao sistema atingido no Plano Básico. Faça o upgrade para o Plano Premium para adicionar mais pessoas.`);
       return;
     }
     setEditing(null);
@@ -84,11 +101,13 @@ export default function PsicologosPage({ user }) {
 
   async function save(e) {
     e.preventDefault();
+    if (saving) return;
     setError('');
     if (!isAdminPrincipal) {
       setError('Apenas o Administrador Principal tem permissão para cadastrar ou editar psicólogos.');
       return;
     }
+    setSaving(true);
     try {
       if (editing) {
         await atualizarPsicologo(editing.id, form);
@@ -100,6 +119,8 @@ export default function PsicologosPage({ user }) {
       await load();
     } catch (e) {
       setError(e.message || 'Não foi possível salvar o profissional.');
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -133,14 +154,22 @@ export default function PsicologosPage({ user }) {
           alignItems: 'center',
           gap: 10,
           padding: '12px 16px',
-          background: '#f4f8fc',
-          border: '1px solid #c2d9ee',
+          background: 'var(--blue-soft)',
+          border: '1px solid var(--blue-border)',
           borderRadius: 8,
           marginBottom: 16,
           fontSize: 12,
-          color: '#244368'
+          color: 'var(--text-main, #244368)'
         }}>
           <span>🔒 <strong>Acesso Restrito:</strong> Apenas o <strong>Administrador Principal</strong> tem permissão para cadastrar, editar ou remover psicólogos.</span>
+        </div>
+      )}
+
+      {limiteAtingido && isAdminPrincipal && (
+        <div className="notice" style={{ marginBottom: 16 }}>
+          <span>
+            <b>Limite do Plano Básico atingido:</b> Sua clínica já utiliza <b>{usuariosAtivos} de {limiteUsuarios}</b> pessoas com acesso ao sistema. Para adicionar novos profissionais, faça o upgrade para o <b>Plano Premium</b> ou desative/remova um acesso existente.
+          </span>
         </div>
       )}
 
@@ -162,6 +191,16 @@ export default function PsicologosPage({ user }) {
         <div>
           <span>Profissionais ativos</span>
           <b>{psicologos.filter((p) => p.status === 'Ativo').length}</b>
+        </div>
+        <div>
+          <span>Acessos ao sistema</span>
+          <b>
+            {usuariosAtivos !== null
+              ? limiteUsuarios
+                ? `${usuariosAtivos} / ${limiteUsuarios}`
+                : `${usuariosAtivos} (Ilimitado)`
+              : '—'}
+          </b>
         </div>
       </div>
 
@@ -336,17 +375,19 @@ export default function PsicologosPage({ user }) {
                     placeholder="Mínimo 6 caracteres (padrão: Psi@123456)"
                   />
                 </label>
-                <div style={{ display: 'flex', alignItems: 'center', fontSize: 11, color: '#244368', background: '#e8f1fa', padding: '10px 12px', borderRadius: 8, border: '1px solid #c2d9ee', marginTop: 18 }}>
+                <div style={{ display: 'flex', alignItems: 'center', fontSize: 11, color: 'var(--text-main, #244368)', background: 'var(--blue-soft)', padding: '10px 12px', borderRadius: 8, border: '1px solid var(--blue-border)', marginTop: 18 }}>
                   <span>ℹ️ O psicólogo utilizará este e-mail e senha para acessar o painel clínico.</span>
                 </div>
               </div>
             )}
             {error && <div className="alert-error">{error}</div>}
             <div className="modal-actions">
-              <button type="button" className="secondary-button" onClick={() => setOpen(false)}>
+              <button type="button" className="secondary-button" disabled={saving} onClick={() => setOpen(false)}>
                 Cancelar
               </button>
-              <button className="primary-button">{editing ? 'Salvar alterações' : 'Cadastrar profissional'}</button>
+              <button className="primary-button" disabled={saving}>
+                {saving ? 'Salvando...' : editing ? 'Salvar alterações' : 'Cadastrar profissional'}
+              </button>
             </div>
           </form>
         </Modal>

@@ -26,7 +26,7 @@ export default function Header({ pageTitle, user, onMenu }) {
           alt="PsiConex"
           style={{ width: 28, height: 28, objectFit: 'contain', marginRight: 4, borderRadius: 6 }}
         />
-        <span style={{ fontWeight: 800, color: '#335b8c', fontSize: 13 }}>PsiConex</span>
+        <span style={{ fontWeight: 800, color: 'var(--accent-text, var(--blue-primary))', fontSize: '0.95rem' }}>PsiConex</span>
         <i>/</i>
         <b>{pageTitle}</b>
       </div>
@@ -60,7 +60,7 @@ export default function Header({ pageTitle, user, onMenu }) {
           <i />
         </button>
         <div className="top-profile">
-          <div className="avatar" style={{ background: '#e8f1fa', color: '#244368' }}>
+          <div className="avatar">
             {initials(user?.nome)}
           </div>
           <span>
@@ -76,7 +76,7 @@ export default function Header({ pageTitle, user, onMenu }) {
         </div>
         {notifications && (
           <div className="notification-popover">
-            <b style={{ color: '#335b8c' }}>PsiConex · Notificações</b>
+            <b style={{ color: 'var(--accent-text, var(--blue-primary))' }}>PsiConex · Notificações</b>
             <p style={{ marginTop: 8 }}>✅ Todas as integrações ativas (Jitsi Meet, Mercado Pago, PDF).</p>
             <p>Seus dados clínicos estão sincronizados e protegidos com criptografia.</p>
           </div>

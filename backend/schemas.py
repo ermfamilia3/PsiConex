@@ -28,15 +28,31 @@ class UsuarioUpdate(BaseModel):
     email: EmailStr
 
 
+class ClinicaRegister(BaseModel):
+    nome_clinica: str = Field(min_length=2, max_length=150)
+    nome_admin: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+    senha: str = Field(min_length=8, max_length=64)
+
+
 class UsuarioResponse(BaseModel):
     id: int
     nome: str
     email: EmailStr
     papel: str
+    clinica_id: int | None = None
     ativo: bool
     is_admin_principal: bool = False
+    plano: str = "Básico"
+    recursos_plano: dict | None = None
+    usuarios_ativos_clinica: int | None = None
+    telas_permitidas: list[str] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class PermissaoTelasUpdate(BaseModel):
+    telas_permitidas: list[str] = Field(default_factory=list)
 
 
 # ─────────────────────────────────────────────

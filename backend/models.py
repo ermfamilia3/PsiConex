@@ -28,6 +28,7 @@ class Usuario(Base):
         String(20), nullable=False, default="psicologo",
         comment="admin | psicologo | secretaria",
     )
+    clinica_id = Column(Integer, ForeignKey("usuarios.id", ondelete="SET NULL"), nullable=True, index=True)
     ativo = Column(Boolean, nullable=False, default=True)
     criado_em = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     atualizado_em = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
@@ -36,6 +37,10 @@ class Usuario(Base):
     def is_admin_principal(self) -> bool:
         if self.papel != "admin":
             return False
+        if self.clinica_id is not None and self.clinica_id == self.id:
+            return True
+        if self.clinica_id is None:
+            return True
         admin_email = os.getenv("ADMIN_EMAIL", "admin@clinicapsico.com.br").strip().lower()
         return self.id == 1 or (bool(self.email) and self.email.strip().lower() == admin_email)
 

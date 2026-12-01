@@ -8,9 +8,14 @@ from models import Agendamento, Paciente, Psicologo, Usuario
 from schemas import AgendamentoCreate, AgendamentoUpdate, AgendamentoResponse
 from utils.auth import get_usuario_atual
 from utils.audit import registrar_audit, serializar_modelo
+from utils.rbac import dependencia_tela, filtrar_por_escopo_clinica, validar_vinculos_clinica
 from services.email_service import enviar_notificacao_agendamento
 
-router = APIRouter(prefix="/agenda", tags=["Agenda"])
+router = APIRouter(
+    prefix="/agenda",
+    tags=["Agenda"],
+    dependencies=[Depends(dependencia_tela("agenda", "online"))],
+)
 
 
 def formatar_agendamento_response(ag: Agendamento) -> dict:
@@ -44,9 +49,7 @@ def listar_agendamentos(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Agendamento)
-    if usuario.papel != "admin":
-        query = query.filter(Agendamento.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(db.query(Agendamento), Agendamento, db, usuario)
 
     if data_inicio:
         query = query.filter(Agendamento.data >= data_inicio)
@@ -67,16 +70,8 @@ def criar_agendamento(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    # Valida paciente
+    validar_vinculos_clinica(db, usuario, paciente_id=dados.paciente_id, psicologo_id=dados.psicologo_id)
     paciente = db.query(Paciente).filter(Paciente.id == dados.paciente_id).first()
-    if not paciente:
-        raise HTTPException(status_code=404, detail="Paciente não encontrado")
-
-    # Valida psicólogo se informado
-    if dados.psicologo_id:
-        psico = db.query(Psicologo).filter(Psicologo.id == dados.psicologo_id).first()
-        if not psico:
-            raise HTTPException(status_code=404, detail="Psicólogo não encontrado")
 
     dados_dict = dados.model_dump()
 
@@ -111,9 +106,10 @@ def obter_agendamento(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Agendamento).filter(Agendamento.id == agendamento_id)
-    if usuario.papel != "admin":
-        query = query.filter(Agendamento.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Agendamento).filter(Agendamento.id == agendamento_id),
+        Agendamento, db, usuario,
+    )
     ag = query.first()
     if not ag:
         raise HTTPException(status_code=404, detail="Agendamento não encontrado")
@@ -127,12 +123,14 @@ def atualizar_agendamento(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Agendamento).filter(Agendamento.id == agendamento_id)
-    if usuario.papel != "admin":
-        query = query.filter(Agendamento.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Agendamento).filter(Agendamento.id == agendamento_id),
+        Agendamento, db, usuario,
+    )
     ag = query.first()
     if not ag:
         raise HTTPException(status_code=404, detail="Agendamento não encontrado")
+    validar_vinculos_clinica(db, usuario, paciente_id=dados.paciente_id, psicologo_id=dados.psicologo_id)
 
     dados_antigos = serializar_modelo(ag)
     for campo, valor in dados.model_dump(exclude_unset=True).items():
@@ -155,9 +153,10 @@ def excluir_agendamento(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_usuario_atual),
 ):
-    query = db.query(Agendamento).filter(Agendamento.id == agendamento_id)
-    if usuario.papel != "admin":
-        query = query.filter(Agendamento.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Agendamento).filter(Agendamento.id == agendamento_id),
+        Agendamento, db, usuario,
+    )
     ag = query.first()
     if not ag:
         raise HTTPException(status_code=404, detail="Agendamento não encontrado")

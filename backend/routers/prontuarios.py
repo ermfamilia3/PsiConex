@@ -8,8 +8,13 @@ from schemas import ProntuarioCreate, ProntuarioUpdate, ProntuarioResponse
 from utils.auth import get_usuario_atual
 from utils.audit import registrar_audit, serializar_modelo
 from utils.crypto import criptografar, descriptografar
+from utils.rbac import dependencia_tela, filtrar_por_escopo_clinica, validar_vinculos_clinica
 
-router = APIRouter(prefix="/prontuarios", tags=["Prontuários"])
+router = APIRouter(
+    prefix="/prontuarios",
+    tags=["Prontuários"],
+    dependencies=[Depends(dependencia_tela("prontuarios"))],
+)
 
 
 def formatar_prontuario_response(pr: Prontuario) -> dict:
@@ -43,9 +48,7 @@ def listar_prontuarios(
             detail="Acesso a prontuários restrito a profissionais de psicologia e administração.",
         )
 
-    query = db.query(Prontuario)
-    if usuario.papel != "admin":
-        query = query.filter(Prontuario.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(db.query(Prontuario), Prontuario, db, usuario)
 
     if paciente_id:
         query = query.filter(Prontuario.paciente_id == paciente_id)
@@ -71,9 +74,7 @@ def criar_prontuario(
     if usuario.papel == "secretaria":
         raise HTTPException(status_code=403, detail="Secretaria não tem permissão para criar prontuários")
 
-    paciente = db.query(Paciente).filter(Paciente.id == dados.paciente_id).first()
-    if not paciente:
-        raise HTTPException(status_code=404, detail="Paciente não encontrado")
+    validar_vinculos_clinica(db, usuario, paciente_id=dados.paciente_id, psicologo_id=dados.psicologo_id)
 
     dados_dict = dados.model_dump()
     # Criptografa o conteúdo da evolução clínica
@@ -102,9 +103,10 @@ def obter_prontuario(
     if usuario.papel == "secretaria":
         raise HTTPException(status_code=403, detail="Acesso não autorizado")
 
-    query = db.query(Prontuario).filter(Prontuario.id == prontuario_id)
-    if usuario.papel != "admin":
-        query = query.filter(Prontuario.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Prontuario).filter(Prontuario.id == prontuario_id),
+        Prontuario, db, usuario,
+    )
 
     pr = query.first()
     if not pr:
@@ -124,13 +126,15 @@ def atualizar_prontuario(
     if usuario.papel == "secretaria":
         raise HTTPException(status_code=403, detail="Acesso não autorizado")
 
-    query = db.query(Prontuario).filter(Prontuario.id == prontuario_id)
-    if usuario.papel != "admin":
-        query = query.filter(Prontuario.usuario_id == usuario.id)
+    query = filtrar_por_escopo_clinica(
+        db.query(Prontuario).filter(Prontuario.id == prontuario_id),
+        Prontuario, db, usuario,
+    )
 
     pr = query.first()
     if not pr:
         raise HTTPException(status_code=404, detail="Prontuário não encontrado")
+    validar_vinculos_clinica(db, usuario, paciente_id=dados.paciente_id, psicologo_id=dados.psicologo_id)
 
     dados_atualizar = dados.model_dump(exclude_unset=True)
     if "evolucao" in dados_atualizar and dados_atualizar["evolucao"]:
@@ -155,7 +159,10 @@ def excluir_prontuario(
     if usuario.papel != "admin":
         raise HTTPException(status_code=403, detail="Apenas administradores podem excluir registros clínicos")
 
-    pr = db.query(Prontuario).filter(Prontuario.id == prontuario_id).first()
+    pr = filtrar_por_escopo_clinica(
+        db.query(Prontuario).filter(Prontuario.id == prontuario_id),
+        Prontuario, db, usuario,
+    ).first()
     if not pr:
         raise HTTPException(status_code=404, detail="Prontuário não encontrado")
 

@@ -1,5 +1,6 @@
 import os
 from passlib.context import CryptContext
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from models import Usuario
 from schemas import UsuarioCreate, UsuarioUpdate
@@ -12,15 +13,17 @@ def hash_senha(senha: str) -> str:
 def verificar_senha(senha: str, hash_salvo: str) -> bool:
     return pwd_context.verify(senha, hash_salvo)
 
-def criar_usuario(db: Session, usuario_dados: UsuarioCreate) -> Usuario | None:
-    usuario_existente = db.query(Usuario).filter(Usuario.email == usuario_dados.email).first()
+def criar_usuario(db: Session, usuario_dados: UsuarioCreate, clinica_id: int | None = None) -> Usuario | None:
+    email_norm = usuario_dados.email.strip().lower()
+    usuario_existente = db.query(Usuario).filter(func.lower(Usuario.email) == email_norm).first()
     if usuario_existente:
         return None
     novo_usuario = Usuario(
-        nome=usuario_dados.nome,
-        email=usuario_dados.email,
+        nome=usuario_dados.nome.strip(),
+        email=email_norm,
         senha=hash_senha(usuario_dados.senha),
         papel=usuario_dados.papel or "psicologo",
+        clinica_id=clinica_id,
         ativo=True
     )
     db.add(novo_usuario)
@@ -29,7 +32,8 @@ def criar_usuario(db: Session, usuario_dados: UsuarioCreate) -> Usuario | None:
     return novo_usuario
 
 def autenticar_usuario(db: Session, email: str, senha: str) -> Usuario | None:
-    usuario = db.query(Usuario).filter(Usuario.email == email).first()
+    email_norm = (email or "").strip().lower()
+    usuario = db.query(Usuario).filter(func.lower(Usuario.email) == email_norm).first()
     if not usuario or not verificar_senha(senha, usuario.senha):
         return None
     return usuario
@@ -38,12 +42,13 @@ def atualizar_usuario(db: Session, usuario_id: int, dados: UsuarioUpdate) -> Usu
     usuario = db.query(Usuario).filter(Usuario.id == usuario_id).first()
     if not usuario:
         return None
-    if dados.email != usuario.email:
-        existente = db.query(Usuario).filter(Usuario.email == dados.email).first()
+    email_norm = dados.email.strip().lower()
+    if email_norm != (usuario.email or "").strip().lower():
+        existente = db.query(Usuario).filter(func.lower(Usuario.email) == email_norm).first()
         if existente:
             return "email_duplicado"
-    usuario.nome = dados.nome
-    usuario.email = dados.email
+    usuario.nome = dados.nome.strip()
+    usuario.email = email_norm
     db.commit()
     db.refresh(usuario)
     return usuario

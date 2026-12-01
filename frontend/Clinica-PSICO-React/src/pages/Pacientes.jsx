@@ -201,7 +201,7 @@ export default function PatientsPage() {
                     <td>{p.cpf || '—'}</td>
                     <td>
                       {p.consentimento_lgpd ? (
-                        <span style={{ color: '#2e7865', fontSize: '10px', fontWeight: 'bold' }}>✓ Coletado</span>
+                        <span style={{ color: 'var(--accent-text, #2e7865)', fontSize: '10px', fontWeight: 'bold' }}>✓ Coletado</span>
                       ) : (
                         <span style={{ color: '#b45309', fontSize: '10px' }}>Pendente</span>
                       )}
@@ -432,7 +432,7 @@ export default function PatientsPage() {
                 checked={form.consentimento_lgpd}
                 onChange={(e) => setForm({ ...form, consentimento_lgpd: e.target.checked })}
               />
-              <span style={{ fontSize: '11px', color: '#444' }}>
+              <span style={{ fontSize: '11px', color: 'var(--text-main, #444)' }}>
                 Paciente assinou ou confirmou o <b>Termo de Consentimento e Tratamento de Dados (LGPD)</b>
               </span>
             </label>

@@ -19,7 +19,19 @@ async function request(path, options = {}) {
     return await response.blob();
   }
 
-  const data = contentType.includes('application/json') ? await response.json() : await response.text();
+  if (response.status === 204) {
+    return null;
+  }
+
+  const rawText = await response.text();
+  let data = rawText;
+  if (contentType.includes('application/json') && rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      data = rawText;
+    }
+  }
   if (!response.ok) {
     const detail = data && data.detail
       ? (Array.isArray(data.detail) ? data.detail.map(x => x.msg).join(', ') : data.detail)
@@ -40,6 +52,18 @@ export async function login(email, senha) {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: form
+  });
+  if (result.access_token) {
+    localStorage.setItem('clinica_psico_token', result.access_token);
+    localStorage.setItem('clinica_psico_user', JSON.stringify(result.usuario));
+  }
+  return result;
+}
+
+export async function registrarClinica(dados) {
+  const result = await request('/usuarios/registrar-clinica', {
+    method: 'POST',
+    body: JSON.stringify(dados)
   });
   if (result.access_token) {
     localStorage.setItem('clinica_psico_token', result.access_token);
@@ -245,11 +269,23 @@ export async function obterResumoRelatorios() {
 }
 
 // ─────────────────────────────────────────────
-// CONFIGURAÇÕES
+// CONFIGURAÇÕES & PERMISSÕES
 // ─────────────────────────────────────────────
+export async function obterAparenciaPublica() {
+  return request('/configuracoes/aparencia');
+}
 export async function obterConfiguracoes() {
   return request('/configuracoes/');
 }
 export async function salvarConfiguracoes(dados) {
   return request('/configuracoes/', { method: 'POST', body: JSON.stringify(dados) });
+}
+export async function listarPermissoesTelas() {
+  return request('/configuracoes/permissoes-telas');
+}
+export async function atualizarPermissoesTelas(usuarioId, telasPermitidas) {
+  return request(`/configuracoes/permissoes-telas/${usuarioId}`, {
+    method: 'PUT',
+    body: JSON.stringify({ telas_permitidas: telasPermitidas }),
+  });
 }

@@ -16,8 +16,10 @@ import {
   LogOut,
   Stethoscope,
   BarChart3,
+  Lock,
   X
 } from 'lucide-react';
+import { isBloqueadoPorPlano, isPlanoIlimitado, temAcessoTela } from '../App';
 
 const navGroups = [
   {
@@ -66,6 +68,8 @@ const initials = (name = 'Profissional') =>
     .toUpperCase();
 
 export default function Sidebar({ page, setPage, user, onLogout, mobileOpen, closeMobile }) {
+  const ilimitado = isPlanoIlimitado(user);
+
   return (
     <>
       {mobileOpen && <button className="scrim" aria-label="Fechar menu" onClick={closeMobile} />}
@@ -78,7 +82,7 @@ export default function Sidebar({ page, setPage, user, onLogout, mobileOpen, clo
           />
           <span style={{ marginLeft: 8 }}>
             <b>PsiConex</b>
-            <small style={{ color: '#64748b', letterSpacing: '1px', fontWeight: 700 }}>SISTEMA PARA PSICÓLOGOS</small>
+            <small>SISTEMA PARA PSICÓLOGOS</small>
           </span>
           <button className="icon-button close-menu" onClick={closeMobile}>
             <X size={18} />
@@ -86,40 +90,46 @@ export default function Sidebar({ page, setPage, user, onLogout, mobileOpen, clo
         </div>
 
         <div className="workspace">
-          <span className="workspace-icon" style={{ background: '#e8f1fa', color: '#335b8c' }}>
+          <span className="workspace-icon">
             <Stethoscope size={18} />
           </span>
           <span>
             <b>Minha Clínica</b>
-            <small>{user?.email || 'Espaço profissional'}</small>
+            <small>{ilimitado ? 'Plano 2 · Ilimitado' : 'Plano 1 · Limitado'}</small>
           </span>
         </div>
 
         <nav>
-          {navGroups.map((group) => (
-            <div className="nav-group" key={group.title}>
-              <p className="nav-heading">{group.title}</p>
-              {group.items.map(({ id, label, icon: Icon, live }) => (
-                <button
-                  key={id}
-                  className={`nav-item ${page === id ? 'active' : ''}`}
-                  onClick={() => {
-                    setPage(id);
-                    closeMobile();
-                  }}
-                >
-                  <Icon size={18} />
-                  <span>{label}</span>
-                  {live && <small className="live-pill" style={{ background: '#d4e6f6', color: '#1e4066' }}>LIVE</small>}
-                </button>
-              ))}
-            </div>
-          ))}
+          {navGroups.map((group) => {
+            const visibleItems = group.items.filter(
+              (item) => temAcessoTela(user, item.id) && !isBloqueadoPorPlano(user, item.id)
+            );
+            if (visibleItems.length === 0) return null;
+            return (
+              <div className="nav-group" key={group.title}>
+                <p className="nav-heading">{group.title}</p>
+                {visibleItems.map(({ id, label, icon: Icon, live }) => (
+                  <button
+                    key={id}
+                    className={`nav-item ${page === id ? 'active' : ''}`}
+                    onClick={() => {
+                      setPage(id);
+                      closeMobile();
+                    }}
+                  >
+                    <Icon size={18} />
+                    <span>{label}</span>
+                    {live && <small className="live-pill">LIVE</small>}
+                  </button>
+                ))}
+              </div>
+            );
+          })}
         </nav>
 
         <div className="sidebar-bottom">
           <div className="profile-mini">
-            <div className="avatar" style={{ background: '#e8f1fa', color: '#244368' }}>
+            <div className="avatar">
               {initials(user?.nome)}
             </div>
             <span>
