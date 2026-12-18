@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Lock, ShieldAlert, ArrowRight } from 'lucide-react';
 
-import { login, logout, obterAparenciaPublica, obterConfiguracoes, obterUsuarioAtual, temToken } from './services/api';
-import { aplicarAparencia, carregarAparenciaLocal } from './utils/themes';
+import { login, logout, obterConfiguracoes, obterUsuarioAtual, temToken } from './services/api';
+import { aplicarAparencia, resetarAparenciaPadrao } from './utils/themes';
 
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -24,7 +24,6 @@ import AuditoriaPage from './pages/Auditoria';
 import ConfiguracoesPage from './pages/Configuracoes';
 
 const titulosPaginas = {
-  landing: 'Página Inicial (Site)',
   dashboard: 'Visão Geral',
   pacientes: 'Pacientes',
   agenda: 'Agenda & Calendário',
@@ -78,16 +77,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    carregarAparenciaLocal();
-    obterAparenciaPublica()
-      .then((ap) => {
-        if (active && ap) {
-          aplicarAparencia(ap.tema_cor, ap.tamanho_fonte, ap.modo_cor);
-        }
-      })
-      .catch(() => {
-        // Mantém configuração local se a API ainda não respondeu
-      });
+    resetarAparenciaPadrao();
 
     if (!temToken()) {
       setLoading(false);
@@ -116,6 +106,12 @@ export default function App() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (page === 'landing' || page === 'login' || !authenticated) {
+      resetarAparenciaPadrao();
+    }
+  }, [page, authenticated]);
 
   async function aplicarConfigClinica(current) {
     try {
@@ -151,6 +147,7 @@ export default function App() {
 
   function handleLogout() {
     logout();
+    resetarAparenciaPadrao();
     setAuthenticated(false);
     setUser(null);
     setPage('landing');
@@ -191,14 +188,7 @@ export default function App() {
         onComecar={() => setPage('login')}
         authenticated={authenticated}
         user={user}
-        onIrPainel={() => {
-          const permitidas = user?.telas_permitidas;
-          if (Array.isArray(permitidas) && permitidas.length > 0 && !permitidas.includes('dashboard')) {
-            setPage(permitidas[0]);
-          } else {
-            setPage('dashboard');
-          }
-        }}
+        onIrPainel={() => aplicarConfigClinica(user)}
       />
     );
   }

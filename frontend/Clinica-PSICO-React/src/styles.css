@@ -432,6 +432,20 @@ td b{color:#2c3a33;font-size:0.86rem}
    LANDING PAGE COMPLETA (01 — Home / Landing Page)
    ───────────────────────────────────────────────────────────── */
 .landing-container {
+  --blue-primary: #335b8c;
+  --blue-dark: #244368;
+  --blue-deeper: #1d4573;
+  --blue-light: #e8f1fa;
+  --blue-soft: #f4f8fc;
+  --blue-border: #c2d9ee;
+  --app-bg: #f7f9fc;
+  --surface: #ffffff;
+  --surface-soft: #f8faf9;
+  --text-main: #26372f;
+  --accent-text: #335b8c;
+  --accent-soft-text: #244368;
+  --line: #e7eeea;
+  --muted: #6c7973;
   min-height: 100vh;
   background: #ffffff;
   display: flex;
@@ -962,42 +976,9 @@ html[data-theme="dark"] .plan-lock-card,
 html[data-theme="dark"] .login-layout,
 html[data-theme="dark"] .login-panel,
 html[data-theme="dark"] .calendar-day-cell,
-html[data-theme="dark"] .doc-card,
-html[data-theme="dark"] .landing-container {
+html[data-theme="dark"] .doc-card {
   background: #0b1220;
   color: #e2e8f0;
-}
-
-html[data-theme="dark"] .landing-nav,
-html[data-theme="dark"] .landing-preview-card,
-html[data-theme="dark"] .landing-features-section,
-html[data-theme="dark"] .landing-feature-card,
-html[data-theme="dark"] .landing-plans-section,
-html[data-theme="dark"] .landing-plan-card {
-  background: #131e33;
-  border-color: #243247;
-  color: #e2e8f0;
-}
-
-html[data-theme="dark"] .landing-nav-links a,
-html[data-theme="dark"] .landing-section-heading h2,
-html[data-theme="dark"] .landing-feature-card b,
-html[data-theme="dark"] .landing-plan-card .plan-name,
-html[data-theme="dark"] .landing-plan-card .plan-price-tag b,
-html[data-theme="dark"] .landing-plan-card .plan-items li,
-html[data-theme="dark"] .landing-card-header b,
-html[data-theme="dark"] .landing-stat-box b,
-html[data-theme="dark"] .landing-card-footer b {
-  color: #f1f5f9;
-}
-
-html[data-theme="dark"] .landing-section-heading p,
-html[data-theme="dark"] .landing-feature-card p,
-html[data-theme="dark"] .landing-plans-header p,
-html[data-theme="dark"] .landing-plan-card .plan-sub,
-html[data-theme="dark"] .landing-card-footer p,
-html[data-theme="dark"] .landing-stat-box small {
-  color: #94a3b8;
 }
 
 html[data-theme="dark"] .panel-link,
@@ -1005,9 +986,7 @@ html[data-theme="dark"] .quick-link,
 html[data-theme="dark"] .patient-profile-grid > div,
 html[data-theme="dark"] .calendar-weekday,
 html[data-theme="dark"] .audit-badge,
-html[data-theme="dark"] .badge.neutral,
-html[data-theme="dark"] .landing-stat-box,
-html[data-theme="dark"] .landing-card-footer {
+html[data-theme="dark"] .badge.neutral {
   background: #172338;
   border-color: #243247;
   color: #e2e8f0;
@@ -1080,8 +1059,7 @@ html[data-theme="dark"] .calendar-day-header,
 html[data-theme="dark"] .switch-auth,
 html[data-theme="dark"] .check-label,
 html[data-theme="dark"] .form-heading p,
-html[data-theme="dark"] .secure-label,
-html[data-theme="dark"] .landing-brand-text .brand-sub {
+html[data-theme="dark"] .secure-label {
   color: #cbd5e1;
 }
 
@@ -1091,7 +1069,6 @@ html[data-theme="dark"] .badge.success,
 html[data-theme="dark"] .badge.mint,
 html[data-theme="dark"] .badge.info,
 html[data-theme="dark"] .calendar-event-pill,
-html[data-theme="dark"] .landing-brand-text .brand-name,
 html[data-theme="dark"] .sidebar-brand b,
 html[data-theme="dark"] .pdf-btn,
 html[data-theme="dark"] .live-pill {
@@ -1141,12 +1118,6 @@ html[data-theme="dark"] .plain-input::placeholder,
 html[data-theme="dark"] .input-wrap input::placeholder,
 html[data-theme="dark"] .search-box input::placeholder {
   color: #94a3b8;
-}
-
-html[data-theme="dark"] .landing-plans-pill {
-  background: #1e293b;
-  border-color: #334155;
-  color: #e2e8f0;
 }
 
 html[data-theme="dark"] .nav-item {

@@ -130,6 +130,29 @@ export function aplicarAparencia(temaCor = 'azul', tamanhoFonte = 'grande', modo
   }
 }
 
+export function resetarAparenciaPadrao() {
+  const tema = THEMES[0];
+  const root = document.documentElement;
+  root.setAttribute('data-theme', 'light');
+  root.style.setProperty('--blue-primary', tema.primary);
+  root.style.setProperty('--blue-dark', tema.dark);
+  root.style.setProperty('--blue-deeper', tema.deeper);
+  root.style.setProperty('--blue-light', tema.light);
+  root.style.setProperty('--blue-soft', tema.soft);
+  root.style.setProperty('--blue-border', tema.border);
+  root.style.setProperty('--blue', tema.primary);
+  root.style.setProperty('--green', tema.primary);
+  root.style.setProperty('--app-bg', tema.bg);
+  root.style.setProperty('--surface', '#ffffff');
+  root.style.setProperty('--surface-soft', '#f8faf9');
+  root.style.setProperty('--text-main', '#26372f');
+  root.style.setProperty('--accent-text', tema.primary);
+  root.style.setProperty('--accent-soft-text', tema.dark);
+  root.style.setProperty('--line', '#e7eeea');
+  root.style.setProperty('--muted', '#6c7973');
+  root.style.fontSize = '';
+}
+
 export function carregarAparenciaLocal() {
   try {
     const tema = localStorage.getItem('psiconex_tema_cor') || 'azul';

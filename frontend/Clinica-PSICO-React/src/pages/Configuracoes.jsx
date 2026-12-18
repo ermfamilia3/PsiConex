@@ -167,7 +167,7 @@ export default function ConfiguracoesPage({ user }) {
     <div className="page-content">
       <Heading
         title="Configurações da Clínica"
-        subtitle="Gerencie dados institucionais, tema de cores do site, tamanho das letras e autorizações de telas."
+        subtitle="Gerencie dados institucionais, tema de cores do painel, tamanho das letras e autorizações de telas."
       />
 
       {notice && (
@@ -265,8 +265,8 @@ export default function ConfiguracoesPage({ user }) {
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <h3>Aparência, Tema do Site & Letras</h3>
-              <p>Escolha a paleta de cores do site e o tamanho das letras</p>
+              <h3>Aparência, Tema do Painel & Letras</h3>
+              <p>Escolha a paleta de cores do painel e o tamanho das letras</p>
             </div>
             <Palette size={20} color="var(--blue-primary)" />
           </div>
@@ -274,7 +274,7 @@ export default function ConfiguracoesPage({ user }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div>
               <span className="field-label" style={{ marginBottom: 8 }}>
-                Tema de cores do site e painel
+                Tema de cores do painel
               </span>
               <div className="theme-grid">
                 {THEMES.map((tema) => {

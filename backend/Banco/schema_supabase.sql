@@ -30,6 +30,8 @@ CREATE TRIGGER trg_usuarios_atualizado_em
     BEFORE UPDATE ON usuarios
     FOR EACH ROW EXECUTE FUNCTION update_atualizado_em();
 
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS clinica_id INT NULL;
+
 -- 2. Pacientes
 CREATE TABLE IF NOT EXISTS pacientes (
     id SERIAL PRIMARY KEY,
@@ -273,9 +275,11 @@ CREATE TRIGGER trg_config_atualizado_em
 
 -- Usuário Administrador Principal Inicial
 -- Senha padrão: Admin@123 (hash bcrypt)
-INSERT INTO usuarios (id, nome, email, senha, papel, ativo)
-VALUES (1, 'Administrador Clínica', 'admin@clinicapsico.com.br', '$2b$12$BXGitsQarOPTI1G3u.3xU.0jWAeJFMxI8UBKK1UTT.5Syccj5gIRi', 'admin', TRUE)
+INSERT INTO usuarios (id, nome, email, senha, papel, clinica_id, ativo)
+VALUES (1, 'Administrador Clínica', 'admin@clinicapsico.com.br', '$2b$12$BXGitsQarOPTI1G3u.3xU.0jWAeJFMxI8UBKK1UTT.5Syccj5gIRi', 'admin', 1, TRUE)
 ON CONFLICT (id) DO NOTHING;
+
+UPDATE usuarios SET clinica_id = id WHERE papel = 'admin' AND clinica_id IS NULL;
 
 -- Ajusta o contador da sequence de usuarios após o insert com id fixo
 SELECT setval('usuarios_id_seq', (SELECT COALESCE(MAX(id), 1) FROM usuarios));

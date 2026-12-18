@@ -83,6 +83,9 @@ export async function obterUsuarioAtual() {
 export function logout() {
   localStorage.removeItem('clinica_psico_token');
   localStorage.removeItem('clinica_psico_user');
+  localStorage.removeItem('psiconex_tema_cor');
+  localStorage.removeItem('psiconex_tamanho_fonte');
+  localStorage.removeItem('psiconex_modo_cor');
 }
 
 export function temToken() {

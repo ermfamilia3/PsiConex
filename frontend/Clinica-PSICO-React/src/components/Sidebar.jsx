@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Globe,
   LayoutDashboard,
   Users,
   CalendarDays,
@@ -26,7 +25,6 @@ const navGroups = [
     title: 'VISÃO GERAL',
     items: [
       { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { id: 'landing', label: 'Página Inicial (Site)', icon: Globe },
       { id: 'relatorios', label: 'Relatórios & Métricas', icon: BarChart3 }
     ]
   },

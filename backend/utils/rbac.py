@@ -13,7 +13,6 @@ CHAVE_TELAS_PERMITIDAS = "telas_permitidas"
 
 CATALOGO_TELAS = [
     {"id": "dashboard", "label": "Dashboard (Visão Geral)", "categoria": "Visão Geral", "sempre_ativo": False, "requer_plano_2": False},
-    {"id": "landing", "label": "Página Inicial (Site)", "categoria": "Visão Geral", "sempre_ativo": False, "requer_plano_2": False},
     {"id": "relatorios", "label": "Relatórios & Métricas", "categoria": "Visão Geral", "sempre_ativo": False, "requer_plano_2": False},
     {"id": "pacientes", "label": "Pacientes", "categoria": "Gestão Clínica", "sempre_ativo": False, "requer_plano_2": False},
     {"id": "agenda", "label": "Agenda & Calendário", "categoria": "Gestão Clínica", "sempre_ativo": False, "requer_plano_2": False},
