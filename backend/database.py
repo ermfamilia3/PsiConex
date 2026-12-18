@@ -106,3 +106,37 @@ def garantir_migracao_multi_clinica():
                 )
     except Exception as exc:
         print(f"[DB WARN] Migração multi-clínica não aplicada automaticamente: {exc}")
+
+
+def garantir_admin_inicial():
+    """Cria o administrador principal inicial apenas se a tabela usuarios estiver vazia."""
+    from sqlalchemy import text
+    from models import Usuario
+    from services.usuario_service import hash_senha
+
+    db = SessionLocal()
+    try:
+        if db.query(Usuario).count() > 0:
+            return
+        admin_email = os.getenv("ADMIN_EMAIL", "admin@clinicapsico.com.br").strip().lower() or "admin@clinicapsico.com.br"
+        admin_senha = os.getenv("ADMIN_INITIAL_PASSWORD", "Admin@123")
+        admin = Usuario(
+            nome="Administrador Clínica",
+            email=admin_email,
+            senha=hash_senha(admin_senha),
+            papel="admin",
+            ativo=True,
+        )
+        db.add(admin)
+        db.flush()
+        admin.clinica_id = admin.id
+        db.commit()
+        if "postgresql" in DATABASE_URL:
+            db.execute(text("SELECT setval('usuarios_id_seq', (SELECT COALESCE(MAX(id), 1) FROM usuarios))"))
+            db.commit()
+        print(f"[DB SEED] Administrador inicial criado: {admin_email}")
+    except Exception as exc:
+        db.rollback()
+        print(f"[DB WARN] Não foi possível criar administrador inicial: {exc}")
+    finally:
+        db.close()

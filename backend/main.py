@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-from database import Base, engine, garantir_migracao_multi_clinica
+from database import Base, DATABASE_URL, engine, garantir_admin_inicial, garantir_migracao_multi_clinica
 import models  # Garante registro de todos os modelos
 from routers import (
     usuarios,
@@ -61,6 +61,7 @@ app.include_router(configuracoes.router)
 try:
     Base.metadata.create_all(bind=engine)
     garantir_migracao_multi_clinica()
+    garantir_admin_inicial()
 except Exception as e:
     print(f"[DB WARN] Tabelas não puderam ser criadas automaticamente no startup: {e}")
 
@@ -82,4 +83,5 @@ def inicio():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "versao": "2.0.0"}
+    banco = "postgresql" if "postgresql" in DATABASE_URL else ("sqlite_fallback" if "sqlite" in DATABASE_URL else "outro")
+    return {"status": "ok", "versao": "2.0.0", "banco": banco}
